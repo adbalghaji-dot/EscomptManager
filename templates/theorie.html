@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EscomptManager · Cours appliqué</title>
+<style>
+  :root { --brand:#0e5a63; --soft:#e1eef0; --ink:#1d2a30; --mute:#5d6b75; --line:#d5dde1; --bg:#f6f8f9; --card:#fff; --ok:#e3f2e9; --warn:#fdecea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --brand:#5fb7c2; --soft:#17353a; --ink:#e6eef0; --mute:#9fb0b8; --line:#2c3b42; --bg:#10181b; --card:#172126; --ok:#17332a; --warn:#3a2020; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 0; max-width:980px; margin:auto; }
+  header a { color:var(--brand); }
+  h1 { margin:6px 0 2px; font-size:24px; color:var(--brand); }
+  .sub { color:var(--mute); margin:0 0 14px; max-width:70ch; }
+  nav { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:9px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:3px solid transparent; }
+  nav button[aria-selected=true] { color:var(--brand); border-color:var(--brand); font-weight:600; }
+  nav button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  main { max-width:980px; margin:auto; padding:18px 24px 60px; }
+  section[hidden] { display:none; }
+  .formule { background:var(--soft); border-radius:6px; padding:10px 14px; margin:0 0 14px; font-family:ui-monospace,Consolas,monospace; font-size:13px; white-space:pre-wrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--mute); }
+  input, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  .btn { display:inline-block; font:inherit; padding:8px 16px; border:0; border-radius:6px; background:var(--brand); color:#fff; cursor:pointer; text-decoration:none; }
+  @media (prefers-color-scheme: dark) { .btn { color:#0b1417; } }
+  .btn.alt { background:none; color:var(--brand); border:1px solid var(--brand); }
+  .res { margin-top:16px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:14px; background:var(--card); }
+  th, td { border:1px solid var(--line); padding:6px 9px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { background:var(--brand); color:#fff; font-weight:600; }
+  @media (prefers-color-scheme: dark) { th { color:#0b1417; } }
+  tr.tot td { font-weight:700; background:var(--soft); }
+  .note { padding:10px 14px; border-radius:6px; margin:8px 0; background:var(--ok); }
+  .note.bad { background:var(--warn); }
+  .checks { display:grid; gap:4px; margin-bottom:12px; }
+  .checks label { flex-direction:row; align-items:center; gap:8px; color:var(--ink); font-size:14px; }
+  .scroll { overflow-x:auto; }
+  h3 { margin:18px 0 6px; font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">Retour à EscomptManager</a>
+  <h1>Cours appliqué : intérêts simples et escompte</h1>
+  <p class="sub">Chaque onglet applique une formule du cours à vos données réelles (effets, banques, bordereaux) et affiche le détail du calcul.</p>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+<main>
+<section id="p-interets" data-title="Intérêts simples">
+  <div class="formule">I = C·t·n / 100 (années) | C·t·n / 1200 (mois) | C·t·n / 36000 (jours, année de 360 j)
+Valeur acquise : Cn = C + I</div>
+  <div class="grid">
+    <label>Capital (TND)<input id="i-c" type="number" step="any" value="5000"></label>
+    <label>Taux annuel (%)<input id="i-t" type="number" step="any" value="8"></label>
+    <label>Durée<input id="i-n" type="number" step="any" value="90"></label>
+    <label>Unité<select id="i-u"><option value="jours">jours</option><option value="mois">mois</option><option value="annees">années</option></select></label>
+    <label>Date de début (facultatif)<input id="i-d1" type="date"></label>
+    <label>Date de fin (facultatif)<input id="i-d2" type="date"></label>
+  </div>
+  <button class="btn" id="i-go">Calculer</button>
+  <div class="res" id="i-res"></div>
+</section>
+
+<section id="p-escompte" data-title="Commercial et rationnel">
+  <div class="formule">Commercial (en dehors) : E = N·t·n / 36000        valeur actuelle = N - E
+Rationnel (en dedans) : Er = N·t·n / (36000 + t·n)   valeur actuelle = N / (1 + t·n/36000)
+Relation : E - Er = Er·t·n / 36000</div>
+  <div class="grid">
+    <label>Valeur nominale N (TND)<input id="e-m" type="number" step="any" value="10000"></label>
+    <label>Taux t (%)<input id="e-t" type="number" step="any" value="9"></label>
+    <label>Jours n<input id="e-n" type="number" value="60"></label>
+  </div>
+  <button class="btn" id="e-go">Comparer</button>
+  <div class="res" id="e-res"></div>
+</section>
+
+<section id="p-bordereau" data-title="Bordereau">
+  <div class="formule">Nombre de chaque effet = N·n / 100        Diviseur fixe D = 360 / t
+Agios = somme des nombres / D        Net = N - agios - commissions - TVA 19 % sur commissions</div>
+  <div class="grid"><label>Remise à l’escompte<select id="b-sel"></select></label></div>
+  <button class="btn" id="b-go">Calculer</button> <a class="btn alt" id="b-pdf" href="#">Bordereau PDF</a>
+  <div class="res" id="b-res"></div>
+</section>
+
+<section id="p-equiv" data-title="Équivalence et remplacement">
+  <div class="formule">Valeur actuelle commerciale : Va = N·(1 - t·n/36000)
+Équivalence : N1·(1 - t·n1/36000) = N2·(1 - t·n2/36000)
+Échéance moyenne : n = Σ(Ni·ni) / ΣNi        Effet de remplacement : N' = ΣVa / (1 - t·n'/36000)</div>
+  <h3>Remplacer plusieurs effets par un seul</h3>
+  <div class="checks" id="r-effets"></div>
+  <div class="grid">
+    <label>Taux t (%)<input id="r-t" type="number" step="any" value="9"></label>
+    <label>Date de remplacement<input id="r-d" type="date"></label>
+    <label>Échéance du nouvel effet (vide = échéance moyenne)<input id="r-e" type="date"></label>
+  </div>
+  <button class="btn" id="r-go">Calculer</button>
+  <div class="res" id="r-res"></div>
+  <h3>Équivalence de deux effets</h3>
+  <div class="grid">
+    <label>Nominal N1<input id="q-n1" type="number" step="any" value="10000"></label>
+    <label>Jours n1<input id="q-j1" type="number" value="60"></label>
+    <label>Jours n2<input id="q-j2" type="number" value="30"></label>
+    <label>Taux t (%)<input id="q-t" type="number" step="any" value="9"></label>
+    <label>N2 à vérifier (facultatif)<input id="q-n2" type="number" step="any"></label>
+  </div>
+  <button class="btn" id="q-go">Calculer N2 équivalent</button>
+  <div class="res" id="q-res"></div>
+</section>
+
+<section id="p-decision" data-title="Aide à la décision">
+  <div class="formule">Taux réel : Tr = 36000·A / (Vn·n)   avec A = retenues, Vn = N - A
+Taux équivalent : t' = t / (1 - t·n/36000)
+Escompter si le coût de l’escompte est inférieur au coût d’un découvert pour la même trésorerie (Vn·td·n / 36000).</div>
+  <div class="grid">
+    <label>Banque<select id="d-b"></select></label>
+    <label>Montant (TND)<input id="d-m" type="number" step="any" value="20000"></label>
+    <label>Date de remise<input id="d-r" type="date"></label>
+    <label>Échéance<input id="d-e" type="date"></label>
+    <label>Taux du découvert (%)<input id="d-td" type="number" step="any" value="11"></label>
+  </div>
+  <button class="btn" id="d-go">Analyser</button>
+  <div class="res" id="d-res"></div>
+  <h3>Simulation d’impayé (rien n’est enregistré)</h3>
+  <div class="grid">
+    <label>Effet escompté<select id="x-e"></select></label>
+    <label>Frais de retour (TND)<input id="x-f" type="number" step="any" value="20"></label>
+    <label>Taux de retard (%)<input id="x-t" type="number" step="any" value="14"></label>
+    <label>Jours de retard<input id="x-j" type="number" value="30"></label>
+  </div>
+  <button class="btn" id="x-go">Simuler</button>
+  <div class="res" id="x-res"></div>
+</section>
+
+<section id="p-pdf" data-title="Rapport PDF">
+  <p>Le rapport reprend les formules ci-dessus et les applique à un effet unique et à votre portefeuille, avec la meilleure banque du comparateur.</p>
+  <div class="grid">
+    <label>Montant (TND)<input id="f-m" type="number" step="any" value="20000"></label>
+    <label>Date de remise<input id="f-r" type="date"></label>
+    <label>Échéance<input id="f-e" type="date"></label>
+    <label>Taux du découvert (%)<input id="f-td" type="number" step="any" value="11"></label>
+  </div>
+  <a class="btn" id="f-go" href="#">Télécharger le rapport (PDF)</a>
+</section>
+</main>
+
+{% raw %}
+<script>
+const $ = s => document.querySelector(s);
+const nf = (x, d = 3) => Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const tnd = x => nf(x) + ' TND';
+const pc = x => nf(x) + ' %';
+const iso = d => d.toISOString().slice(0, 10);
+const plus = n => iso(new Date(Date.now() + n * 864e5));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function api(url, body) {
+  const r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Erreur');
+  return j;
+}
+const tbl = (head, rows, last) => '<div class="scroll"><table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' +
+  rows.map((r, i) => '<tr' + (last && i === rows.length - 1 ? ' class="tot"' : '') + '>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';
+const note = (t, bad) => '<div class="note' + (bad ? ' bad' : '') + '">' + t + '</div>';
+function run(btn, out, fn) {
+  $(btn).onclick = async () => {
+    try { $(out).innerHTML = await fn(); } catch (e) { $(out).innerHTML = note(esc(e.message), true); }
+  };
+}
+
+// onglets
+const secs = [...document.querySelectorAll('main > section')];
+const tabs = $('#tabs');
+secs.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.role = 'tab'; b.textContent = s.dataset.title;
+  b.onclick = () => { secs.forEach((x, j) => { x.hidden = j !== i; }); [...tabs.children].forEach((x, j) => x.setAttribute('aria-selected', j === i)); };
+  tabs.appendChild(b);
+});
+tabs.children[0].click();
+
+// 1. intérêts simples
+run('#i-go', '#i-res', async () => {
+  const j = await api('/api/theorie/interets', { capital: $('#i-c').value, taux: $('#i-t').value, duree: $('#i-n').value, unite: $('#i-u').value, date_debut: $('#i-d1').value, date_fin: $('#i-d2').value });
+  let h = tbl(['Intérêt I', 'Valeur acquise Cn', 'Diviseur'], [[tnd(j.principal.interet), tnd(j.principal.valeur_acquise), nf(j.principal.diviseur, 0)]]);
+  if (j.bases) h += '<h3>Année commerciale ou civile</h3>' + tbl(['Base', 'Intérêt', 'Valeur acquise'], j.bases.map(b => [b.base + ' jours', tnd(b.interet), tnd(b.valeur_acquise)]));
+  if (j.jours) h += note('Du ' + $('#i-d1').value + ' au ' + $('#i-d2').value + ' : <b>' + j.jours.exact + ' jours</b> exacts, <b>' + j.jours.commercial + ' jours</b> avec des mois de 30 jours.');
+  return h;
+});
+
+// 2. commercial / rationnel
+run('#e-go', '#e-res', async () => {
+  const j = await api('/api/theorie/escompte', { montant: $('#e-m').value, taux: $('#e-t').value, jours: $('#e-n').value });
+  return tbl(['', 'Commercial', 'Rationnel'], [['Escompte', tnd(j.commercial.escompte), tnd(j.rationnel.escompte)], ['Valeur actuelle', tnd(j.commercial.valeur_actuelle), tnd(j.rationnel.valeur_actuelle)]]) +
+    note('E - Er = <b>' + tnd(j.ecart) + '</b> et Er·t·n/36000 = <b>' + tnd(j.ecart_attendu) + '</b> : relation ' + (j.relation_verifiee ? 'vérifiée.' : 'non vérifiée.'), !j.relation_verifiee);
+});
+
+// 3. bordereau
+const dmy = s => s.split('-').reverse().join('/');
+async function loadBordereaux() {
+  const l = await api('/api/bordereaux');
+  $('#b-sel').innerHTML = l.length ? l.map(b => '<option value="' + b.bank_id + '|' + b.date_remise + '">' + esc(b.banque) + ' · ' + dmy(b.date_remise) + ' · ' + b.nb + ' effet(s)</option>').join('') : '<option value="">Aucune remise</option>';
+  setPdf();
+}
+function setPdf() {
+  const [b, d] = ($('#b-sel').value || '|').split('|');
+  $('#b-pdf').href = b ? '/api/export/pdf?type=bordereau&bank_id=' + b + '&date_remise=' + d : '#';
+}
+$('#b-sel').onchange = setPdf;
+run('#b-go', '#b-res', async () => {
+  const [b, d] = ($('#b-sel').value || '|').split('|');
+  const j = await api('/api/bordereau/detail?bank_id=' + b + '&date_remise=' + d);
+  const rows = j.lignes.map(l => [l.numero, esc(l.client), dmy(l.echeance), l.jours + (l.jours_factures > l.jours ? '*' : ''), nf(l.montant), nf(l.nombre, 2), nf(l.agios)]);
+  rows.push(['TOTAL', '', '', '', nf(j.nominal), nf(j.somme_nombres, 2), nf(j.agios)]);
+  return tbl(['Effet', 'Client', 'Échéance', 'Jours', 'Montant', 'Nombre', 'Agios'], rows, true) +
+    note('Diviseur fixe D = 360 / ' + nf(j.taux, 2) + ' = <b>' + nf(j.diviseur_fixe, 4) + '</b>. Agios = ' + nf(j.somme_nombres, 2) + ' / ' + nf(j.diviseur_fixe, 4) + ' = <b>' + tnd(j.agios) + '</b>. * : jours facturés au minimum de la banque.') +
+    tbl(['Récapitulatif', 'Montant'], [['Total nominal', tnd(j.nominal)], ['Agios', tnd(j.agios)], ['Commissions HT', tnd(j.commissions_ht)], ['TVA 19 % sur commissions', tnd(j.tva)], ['Net à créditer', tnd(j.net)]], true) +
+    note('Durée moyenne ' + nf(j.duree_moyenne, 2) + ' j · taux réel global ≈ <b>' + pc(j.taux_reel) + '</b> contre un taux nominal de ' + pc(j.taux));
+});
+
+// 4. équivalence et remplacement
+async function loadEffets() {
+  const l = (await api('/api/effets')).filter(e => e.statut === 'portefeuille' || e.statut === 'escompte');
+  $('#r-effets').innerHTML = l.length ? l.map(e => '<label><input type="checkbox" value="' + e.id + '"> ' + e.numero + ' · ' + esc(e.client) + ' · ' + tnd(e.montant) + ' · échéance ' + dmy(e.echeance) + '</label>').join('') : 'Aucun effet disponible.';
+  $('#x-e').innerHTML = l.filter(e => e.statut === 'escompte').map(e => '<option value="' + e.id + '">' + e.numero + ' · ' + esc(e.client) + ' · ' + tnd(e.montant) + '</option>').join('') || '<option value="">Aucun effet escompté</option>';
+}
+run('#r-go', '#r-res', async () => {
+  const ids = [...document.querySelectorAll('#r-effets input:checked')].map(x => +x.value);
+  const j = await api('/api/theorie/remplacement', { effet_ids: ids, taux: $('#r-t').value, date_remise: $('#r-d').value, echeance: $('#r-e').value });
+  const m = j.echeance_moyenne;
+  return tbl(['Effet', 'Montant', 'Jours', 'Valeur actuelle'], j.detail.map(d => [d.numero, nf(d.montant), d.jours, nf(d.valeur_actuelle)]).concat([['TOTAL', nf(m.somme_nominaux), '', nf(j.somme_va)]]), true) +
+    note('Échéance moyenne : <b>' + nf(m.jours) + ' jours</b>, soit le <b>' + dmy(m.date) + '</b>.<br>Effet de remplacement à ' + j.jours_cible + ' jours : <b>' + tnd(j.nominal_remplacement) + '</b>.<br>À l’échéance moyenne exacte, N\u2019 = ΣNi = ' + tnd(j.nominal_a_echeance_moyenne) + '.');
+});
+run('#q-go', '#q-res', async () => {
+  const j = await api('/api/theorie/equivalence', { nominal1: $('#q-n1').value, jours1: $('#q-j1').value, jours2: $('#q-j2').value, taux: $('#q-t').value, nominal2: $('#q-n2').value });
+  return note('Valeur actuelle de N1 : <b>' + tnd(j.va1) + '</b>. Un effet de <b>' + tnd(j.nominal2_equivalent) + '</b> à ' + $('#q-j2').value + ' j lui est équivalent.') +
+    (j.va2 !== undefined ? note('N2 saisi : valeur actuelle ' + tnd(j.va2) + ' → ' + (j.equivalents ? 'effets équivalents.' : 'effets non équivalents.'), !j.equivalents) : '');
+});
+
+// 5. décision et impayé
+run('#d-go', '#d-res', async () => {
+  const j = await api('/api/theorie/decision', { bank_id: $('#d-b').value, montant: $('#d-m').value, date_remise: $('#d-r').value, echeance: $('#d-e').value, taux_decouvert: $('#d-td').value });
+  const o = j.offre, d = j.decision;
+  if (!o.ok) return note('Offre refusée : ' + esc(o.raison), true);
+  let h = tbl(['Agios', 'Commissions TTC', 'Net reçu', 'Taux nominal', 'Taux réel', 'Taux équivalent'], [[tnd(o.agios), tnd(o.commissions), tnd(o.net), pc(o.taux_nominal), pc(o.taux_reel), pc(j.taux_equivalent)]]);
+  h += tbl(['Option', 'Coût'], [['Escompter', tnd(d.cout_escompte)], ['Découvert à ' + pc($('#d-td').value), tnd(d.cout_decouvert)]]) + note(esc(d.conseil) + ' Écart : <b>' + tnd(d.economie) + '</b>.');
+  const c = j.croisements;
+  h += '<h3>Seuils de rentabilité entre banques</h3>' + (c.length > 1 ? c.slice(1).map(x => note('À partir de <b>' + x.jour + ' jours</b>, <b>' + esc(x.name) + '</b> devient la meilleure offre.')).join('') : note('Pour ce montant, ' + esc(c[0].name) + ' reste la meilleure banque quelle que soit la durée.'));
+  return h;
+});
+run('#x-go', '#x-res', async () => {
+  const j = await api('/api/theorie/impaye', { effet_id: $('#x-e').value, frais_retour: $('#x-f').value, taux_retard: $('#x-t').value, jours_retard: $('#x-j').value });
+  return tbl(['Reprise du nominal', 'Frais de retour', 'Intérêts de retard', 'Total débité', 'Solde après'], [[tnd(j.reprise), tnd(j.frais_retour), tnd(j.interets_retard), tnd(j.total_debite), tnd(j.solde_apres)]]) +
+    note('Coût réel de l’opération (agios, commissions, frais, intérêts) : <b>' + tnd(j.cout_total) + '</b>.', true);
+});
+
+// 6. PDF
+function setRapport() {
+  $('#f-go').href = '/api/export/pdf?type=theorie&montant=' + $('#f-m').value + '&remise=' + $('#f-r').value + '&echeance=' + $('#f-e').value + '&taux_decouvert=' + $('#f-td').value;
+}
+['f-m', 'f-r', 'f-e', 'f-td'].forEach(i => { $('#' + i).oninput = setRapport; });
+
+// valeurs initiales
+['r-d', 'd-r', 'f-r'].forEach(i => { $('#' + i).value = plus(0); });
+['d-e', 'f-e'].forEach(i => { $('#' + i).value = plus(60); });
+setRapport();
+(async () => {
+  const bs = await api('/api/banks');
+  $('#d-b').innerHTML = bs.map(b => '<option value="' + b.id + '">' + esc(b.name) + ' (' + nf(b.taux, 2) + ' %)</option>').join('');
+  await Promise.all([loadBordereaux(), loadEffets()]);
+})();
+</script>
+{% endraw %}
+</body>
+</html>

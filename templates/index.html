@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EscomptManager</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">Escompt<span>Manager</span></div>
+    <nav class="nav" aria-label="Navigation">
+      <button data-view="dashboard" class="active">Tableau de bord</button>
+      <button data-view="comparateur">Comparateur</button>
+      <button data-view="effets">Effets de commerce</button>
+      <button data-view="comptes">Comptes bancaires</button>
+      <a href="/theorie" style="display:block;margin:12px 16px;padding:10px 14px;border-radius:10px;background:#fff;color:#0e5a63;text-align:center;font-weight:600;text-decoration:none">Cours appliqué</a>
+      
+    </nav>
+    <div class="user"><span class="avatar" id="avatar">AB</span><div><b id="resp">Ahmed Balghaji</b><small>Responsable</small></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div><h1 id="title">Tableau de bord</h1><p id="subtitle"></p></div>
+      <details class="menu">
+        <summary class="btn">Exporter en PDF</summary>
+        <div class="menu-list">
+          <button data-pdf="complet">Rapport complet</button>
+          <button data-pdf="comparaison">Comparatif des banques</button>
+          <button data-pdf="effets">Liste des effets</button>
+          <button data-pdf="bordereau">Bordereau de remise à l’escompte</button>
+        </div>
+      </details>
+    </header>
+
+    <section id="view-dashboard" class="view">
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="card"><div class="card-head"><h2>Effets récents</h2></div><div class="scroll"><table id="recent"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Derniers mouvements du solde</h2></div><div class="scroll"><table id="moves"></table></div></div>
+      </div>
+    </section>
+
+    <section id="view-comparateur" class="view" hidden>
+      <div class="card">
+        <div class="form-grid">
+          <div class="field"><label for="c-client">Client / tireur</label><input id="c-client" placeholder="Nom du client"></div>
+          <div class="field"><label for="c-montant">Montant (TND)</label><input id="c-montant" type="number" min="0" step="100" value="20000"></div>
+          <div class="field"><label for="c-remise">Date de remise</label><input id="c-remise" type="date"></div>
+          <div class="field"><label for="c-ech">Date d’échéance</label><input id="c-ech" type="date"></div>
+          <div class="field"><label>Jours à courir</label><output id="c-jours" class="out">–</output></div>
+        </div>
+        <div id="best" class="best" aria-live="polite"></div>
+        <div class="scroll"><table id="cmp">
+          <thead><tr><th>Banque</th><th>Taux %</th><th>Comm. %</th><th>Frais fixes</th><th>Éch. max (j)</th><th class="num">Agios</th><th class="num">Comm. TTC</th><th class="num">Coût annuel</th><th class="num">Net reçu</th><th></th></tr></thead>
+          <tbody id="cmpBody"></tbody></table></div>
+        <p class="note">Agios = montant × taux × jours / 36 000, avec les jours minimum facturés par la banque. TVA de 19 % sur les commissions. Modifiez les conditions pour qu’elles reflètent vos conventions : elles sont enregistrées.</p>
+        <div id="confirm" class="confirm" hidden></div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="card-head"><h2>Net reçu par banque</h2></div><div class="canvas-box"><canvas id="chart-net"></canvas></div></div>
+        <div class="card"><div class="card-head"><h2>Net selon la durée</h2></div><div class="canvas-box"><canvas id="chart-curve"></canvas></div><p class="note">Là où les courbes se croisent, la meilleure banque change.</p></div>
+      </div>
+    </section>
+
+    <section id="view-effets" class="view" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Tous les effets</h2><button class="btn" id="addEffet">Nouvel effet</button></div>
+        <div class="scroll"><table id="effets"></table></div>
+      </div>
+    </section>
+
+    <section id="view-comptes" class="view" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Comptes connectés</h2><button class="btn" id="addCompte">Connecter un compte</button></div>
+        <div id="comptes" class="accts"></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Mouvements</h2></div><div class="scroll"><table id="moves-all"></table></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg-compte"><form id="f-compte">
+  <h2>Connecter un compte</h2>
+  <div class="field"><label for="a-bank">Banque</label><select id="a-bank"></select></div>
+  <div class="field"><label for="a-name">Intitulé</label><input id="a-name" value="Compte courant" required></div>
+  <div class="field"><label for="a-iban">RIB / IBAN</label><input id="a-iban" required placeholder="TN59 1000 6035 1835 9847 8831" autocomplete="off"></div>
+  <div class="field"><label for="a-solde">Solde actuel (TND)</label><input id="a-solde" type="number" step="0.001" value="0"></div>
+  <p class="hint">Seuls les 4 derniers chiffres sont conservés. Une synchronisation automatique du solde nécessite une API bancaire (agrégation de comptes).</p>
+  <menu><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Connecter</button></menu>
+</form></dialog>
+
+<dialog id="dlg-effet"><form id="f-effet">
+  <h2>Nouvel effet</h2>
+  <div class="field"><label for="e-client">Client</label><input id="e-client" required></div>
+  <div class="field"><label for="e-montant">Montant (TND)</label><input id="e-montant" type="number" min="0" step="0.001" required></div>
+  <div class="field"><label for="e-ech">Date d’échéance</label><input id="e-ech" type="date" required></div>
+  <menu><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Ajouter</button></menu>
+</form></dialog>
+
+<dialog id="dlg-op"><form id="f-op">
+  <h2>Nouvelle opération</h2>
+  <div class="field"><label for="o-type">Type</label><select id="o-type"><option value="credit">Encaissement (+)</option><option value="debit">Paiement (−)</option></select></div>
+  <div class="field"><label for="o-lib">Libellé</label><input id="o-lib" placeholder="Ex. : règlement fournisseur"></div>
+  <div class="field"><label for="o-montant">Montant (TND)</label><input id="o-montant" type="number" min="0" step="0.001" required></div>
+  <div class="field"><label for="o-date">Date</label><input id="o-date" type="date" required></div>
+  <menu><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Enregistrer</button></menu>
+</form></dialog>
+
+<dialog id="dlg-bdx"><form id="f-bdx">
+  <h2>Bordereau de remise à l’escompte</h2>
+  <div class="field"><label for="b-sel">Remise (banque · date)</label><select id="b-sel"></select></div>
+  <p class="hint" id="b-empty" hidden>Aucune remise pour l’instant : escomptez d’abord un effet depuis le comparateur.</p>
+  <menu><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn" id="b-ok">Télécharger le PDF</button></menu>
+</form></dialog>
+
+<div id="toast" role="status"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
